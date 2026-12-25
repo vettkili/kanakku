@@ -73,6 +73,12 @@ nav button[aria-current=page]{color:var(--hot)}
 .keys{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:206px;max-height:330px}
 .keys button{background:var(--soft);border-radius:12px;font-size:25px;font-weight:600;min-height:44px;user-select:none;-webkit-user-select:none}
 .keys button:active{background:var(--line)}
+.pic{height:168px;border-radius:14px;background:#000;border:1px solid var(--line);display:grid;place-content:center;gap:12px;padding:0 20px;overflow:hidden;justify-items:center}.pic .big{font-size:44px;line-height:1;font-weight:800}.pic .pl{display:flex;gap:7px}.pic .pl span{border:2px solid transparent;background:var(--soft);border-radius:18px;padding:5px 11px;font-size:14px;font-weight:600;white-space:nowrap}.pic .pl .on{border-color:#d9394a;background:#411117}.pic .sv{background:#fff;color:#000;border-radius:9px;padding:7px 0;width:210px;text-align:center;font-weight:700;font-size:15px}
+.demo{position:relative;width:min(270px,68vw);height:56px;overflow:hidden;border-radius:8px}.demo>span{position:absolute;inset-block:0;width:76px;display:grid;place-items:center;font-weight:700;font-size:15px}.demo .e{left:0;background:#fff;color:#000}.demo .d{right:0;background:#d92d2d}.demo div{position:absolute;inset:0;background:#262626;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:600;animation:swp 5s ease-in-out infinite}
+@keyframes swp{0%,8%,46%,54%,96%,100%{transform:none}18%,36%{transform:translateX(76px)}64%,86%{transform:translateX(-76px)}}
+.bars{display:flex;align-items:flex-end;gap:7px;height:104px}.bars i{width:22px;border-radius:4px 4px 0 0;background:#858585}.bars .t{background:#fff}
+.dots{display:flex;gap:7px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:#4a4a4a}.dots .on{background:#fff}
+@media(prefers-reduced-motion:reduce){.demo div{animation:none;transform:translateX(76px)}}
 /* lists */
 .sec{padding-block:18px;border-bottom:1px solid var(--line)}
 .sec:last-child{border:0}
@@ -117,7 +123,7 @@ label{display:block;font-weight:600;font-size:15px}label input,label select{marg
 .sw button{aspect-ratio:1;min-height:0;border-radius:50%;background:var(--c)}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 dialog{width:min(100% - 24px,480px);max-height:88%;overflow-y:auto;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}
-dialog{border:1px solid var(--line);background:#111}dialog{outline:none}dialog::backdrop{background:#000c}dialog input,dialog select{background:#000}
+dialog{border:1px solid var(--line);background:#111}dialog:focus,dialog:focus-visible{outline:none}dialog::backdrop{background:#000c}dialog input,dialog select{background:#000}
 .danger{color:var(--bad)}
 .err{color:var(--bad);font-weight:600}
 #toast{position:absolute;inset:auto 12px calc(78px + env(safe-area-inset-bottom,0px)*.62);margin-inline:auto;width:fit-content;max-width:calc(100% - 24px);background:#1c1c1c;color:#adadad;border:1px solid #343434;border-radius:14px;padding:5px 6px 5px 16px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;z-index:5}
@@ -196,6 +202,7 @@ dialog{border:1px solid var(--line);background:#111}dialog{outline:none}dialog::
       <input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
       <p class="dim sm" id="bakinfo"></p>
     </div>
+    <div class="sec"><button class="ghost" id="guide" style="width:100%">How to use Kanakku</button></div>
   </div>
 </section>
 </main>
@@ -256,16 +263,18 @@ const write=(path,data)=>{if(!db)return Promise.reject({code:'unavailable'});ret
 const body=({id,...r})=>r;
 
 /* ---------- add ---------- */
+const pick=()=>{const l=cats.filter(c=>!c.off);return(l.find(c=>c.id===S.c)||l[0]||{}).id||null};
 function drawAdd(){
+  const sc=pick();
   const v=parseFloat(S.a)||0;
   const[i,d]=(S.a||'0').split('.');
   $('amt').textContent=(S.cr?'+':'')+'₹'+Number(i||0).toLocaleString('en-IN')+(d!==undefined?'.'+d:'');
   $('credit').setAttribute('aria-pressed',S.cr);$('ask').textContent=S.cr?'Money back':'How much?';const sx=$('cats').scrollLeft;
-  $('cats').innerHTML=cats.filter(c=>!c.off).map(c=>`<button data-c="${esc(c.id)}" aria-pressed="${c.id===S.c}" style="--c:${col(c.color)}"><span>${esc(c.emoji)}</span><b>${esc(c.name)}</b></button>`).join('')||(ready.cats?'<p class="dim" style="grid-column:1/-1">To begin, add a category: open Spending, then Settings.</p>':'');$('cats').scrollLeft=sx;
+  $('cats').innerHTML=cats.filter(c=>!c.off).map(c=>`<button data-c="${esc(c.id)}" aria-pressed="${c.id===sc}" style="--c:${col(c.color)}"><span>${esc(c.emoji)}</span><b>${esc(c.name)}</b></button>`).join('')||(ready.cats?'<p class="dim" style="grid-column:1/-1">To begin, add a category: open Spending, then Settings.</p>':'');$('cats').scrollLeft=sx;
   const w=S.w||today();const y=iso(plus(new Date(),-1)),o=w!==today()&&w!==y;[['wt',w===today()],['wy',w===y],['wp',o]].forEach(([i,v])=>{$(i).classList.toggle('on',v);$(i).setAttribute('aria-pressed',v)});$('wp').textContent=o?dl(day(w)):'Pick date';
   if(document.activeElement!==$('note'))$('note').value=S.n;
-  const ok=v>0&&S.c&&db;$('save').disabled=!ok;
-  $('save').textContent=!(v>0)?'Enter an amount':!S.c?'Choose a category':S.w&&S.w!==today()?'Save to '+dl(day(S.w)):'Save';
+  const ok=v>0&&sc&&db;$('save').disabled=!ok;
+  $('save').textContent=!(v>0)?'Enter an amount':!sc?'Add a category first':S.w&&S.w!==today()?'Save to '+dl(day(S.w)):'Save';
   const m=sum(inP(cyc()));$('mini').textContent=ready.ex?`This month ${money(m)}`:'';
 }
 function press(k){
@@ -275,7 +284,7 @@ function press(k){
   drawAdd()}
 $('keys').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button data-k="${k}"${k==='⌫'?' aria-label="Erase"':''}>${k}</button>`).join('');
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.c=S.c===b.dataset.c?null:b.dataset.c;drawAdd();const n=$('cats').querySelector('[aria-pressed=true]');if(n)$('cats').scrollTo({left:n.offsetLeft-$('cats').offsetLeft-($('cats').clientWidth-n.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.c=b.dataset.c;drawAdd();const n=$('cats').querySelector('[aria-pressed=true]');if(n)$('cats').scrollTo({left:n.offsetLeft-$('cats').offsetLeft-($('cats').clientWidth-n.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 $('credit').onclick=()=>{S.cr=!S.cr;drawAdd()};
 $('wp').onclick=()=>pickDate('Pick a date',S.w||today(),v=>{S.w=v===today()?null:v;drawAdd()});
 $('wt').onclick=()=>{S.w=null;drawAdd()};$('wy').onclick=()=>{S.w=iso(plus(new Date(),-1));drawAdd()};
@@ -284,8 +293,8 @@ $('note').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 let busy=false;
 $('save').onclick=async()=>{
   if(busy)return;busy=true;
-  const n=new Date(),ref=db.collection('expenses').doc(),e={amt:r2(parseFloat(S.a))*(S.cr?-1:1),cat:S.c,note:S.n.trim(),ts:(S.w||iso(n))+'T'+p2(n.getHours())+':'+p2(n.getMinutes())};
-  const keep={...S};Object.assign(S,{a:'',cr:false,c:null,w:null,n:''});$('note').blur();drawAdd();
+  const n=new Date(),ref=db.collection('expenses').doc(),e={amt:r2(parseFloat(S.a))*(S.cr?-1:1),cat:pick(),note:S.n.trim(),ts:(S.w||iso(n))+'T'+p2(n.getHours())+':'+p2(n.getMinutes())};
+  const keep={...S};Object.assign(S,{a:'',cr:false,c:null,w:null,n:''});$('note').blur();drawAdd();$('cats').scrollLeft=0;
   toast(`${money(Math.abs(e.amt))} ${e.amt<0?'credit, ':''}${cat(e.cat).name} saved`,'Undo',()=>ref.delete().catch(fail));
   busy=false;rain(e.amt<0?-1:1);
   try{await ref.set(e)}catch(x){if(!S.a&&!S.c)Object.assign(S,{a:keep.a,cr:keep.cr,c:keep.c,w:keep.w,n:keep.n});drawAdd();fail(x)}
@@ -517,6 +526,16 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(V.some(x=>x
 let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen!==today()){seen=today();draw()}});
 const state=m=>{$('state').textContent=m||'';$('state').hidden=!m};
 
+const TOUR=[
+['Add in seconds','Type the amount and tap <b>Save</b>. Your first category is already chosen. Tap another one to change it.','<div class="big">₹120</div><div class="pl"><span class="on">🍔 Food</span><span>🚕 Transport</span></div><div class="sv">Save</div>'],
+['Swipe to fix a mistake','In <b>History</b>, swipe an entry right to edit it, or left to delete it.','<div class="demo"><span class="e">Edit</span><span class="d">Delete</span><div><span>🍔 Food</span><span>₹120</span></div></div>'],
+['See where it goes','<b>Spending</b> shows each day and category. Open the settings button there to set a budget, and drag your most-used category to the top.','<div class="bars"><i style="height:35%"></i><i style="height:62%"></i><i style="height:22%"></i><i class="t" style="height:100%"></i><i style="height:48%"></i><i style="height:30%"></i></div>'],
+['Only on this phone','Nobody else can see your entries. Use <b>Back up</b> in Settings now and then, so a lost phone does not lose them.','<svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><rect x="9" y="11" width="6" height="4.5" rx="1"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg>']];
+function tour(i=0){try{localStorage.setItem('kanakku.guide','1')}catch{}
+  const[t,p,g]=TOUR[i],end=i===TOUR.length-1;
+  show(`<div class="form"><div class="pic" aria-hidden="true">${g}</div><div style="min-height:122px"><h2>${t}</h2><p style="color:#c9c9c9">${p}</p></div><div class="dots" role="img" aria-label="Step ${i+1} of ${TOUR.length}">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row"><button class="ghost" id="gs" style="min-height:50px">${i?'Back':'Skip'}</button><button class="btn sp" id="gn">${end?'Start':'Next'}</button></div></div>`);
+  $('gs').onclick=()=>i?tour(i-1):dlg.close();$('gn').onclick=()=>end?dlg.close():tour(i+1)}
+$('guide').onclick=()=>tour();
 function start(){
   const h=location.hash.slice(1);if(V.some(x=>x[0]===h))S.v=h;db=store;
   const fresh=k=>{ready[k]=ready[k+'!']=true;if(ready.ex&&ready.cats&&ready.set)draw()};
@@ -530,10 +549,11 @@ function start(){
 /* on an iPhone the Home Screen app keeps its own storage, so install first */
 const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent),alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;let ask=null;
 $('tip').hidden=!phone||!!alone;
+let seenGuide=true;try{seenGuide=!!localStorage.getItem('kanakku.guide')}catch{}const firstRun=!seenGuide&&(!!alone||!phone);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('tipgo').textContent='Install'});addEventListener('appinstalled',()=>$('tip').hidden=true);
 $('tipgo').onclick=async()=>{if(ask){ask.prompt();ask=null;$('tipgo').textContent='How';return}
   const ios=!/Android/i.test(navigator.userAgent);show(`<div class="form"><h2 style="margin:0">Add to Home Screen</h2><ol class="steps">${(ios?['Open this page in Safari.','Tap the Share button.','Choose <b>Add to Home Screen</b>, then <b>Add</b>.','From then on, open Kanakku from its icon.']:['Open this page in Chrome.','Tap the <b>⋮</b> menu.','Choose <b>Add to Home screen</b> or <b>Install app</b>.','From then on, open Kanakku from its icon.']).map(x=>`<li>${x}</li>`).join('')}</ol>${ios?'<p class="dim sm">Entries you add in Safari do not move to the icon by themselves.</p>':''}<button class="ghost" data-x>Close</button></div>`)};
-start();
+start();if(firstRun)tour();
 }
 </script>
 </body>
