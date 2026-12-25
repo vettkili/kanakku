@@ -18,7 +18,7 @@
 @font-face{font-family:"Anek Latin";src:url(./anek-latin-ext.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 :root{color-scheme:dark;--bg:#000;--soft:#1b1b1b;--line:#303030;--ink:#fff;--dim:#a6a6a6;--hot:#fff;--bad:#ff7070;--good:#6fdc98;--act:#fff;--onact:#000;--bar:#fff}
 *{box-sizing:border-box;min-width:0}
-html{height:100%;background:#000}body{height:100vh;height:100dvh;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
+html{height:100%;background:#000}body{position:relative;height:100vh;height:var(--h,100dvh);padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Anek Latin",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
@@ -35,10 +35,10 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.2;font-weight:700}
 p{margin:0}.dim{color:var(--dim)}.sm{font-size:14px}
 .row{display:flex;align-items:center;gap:10px}.sp{flex:1}
 .num{font-variant-numeric:tabular-nums}
-nav{border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0)}
+nav{border-top:1px solid var(--line);background:var(--bg);padding-bottom:calc(env(safe-area-inset-bottom,0px)*.62)}
 nav .in{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-nav button{min-height:54px;font-size:15px;font-weight:600;color:var(--dim);border-top:3px solid transparent}
-nav button[aria-current=page]{color:var(--hot);border-color:var(--hot)}
+nav button{min-height:58px;padding:5px 0 0;font-size:12.5px;line-height:1.2;font-weight:600;color:#8f8f8f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--hot)}
 .btn{background:var(--act);color:var(--onact);border-radius:10px;min-height:50px;padding:0 18px;font-weight:700;font-size:17px}
 .btn:disabled{background:var(--soft);color:var(--dim);cursor:default}
 .ghost{border:1px solid var(--line);border-radius:10px;padding:0 14px;font-weight:600}
@@ -52,7 +52,7 @@ nav button[aria-current=page]{color:var(--hot);border-color:var(--hot)}
 #add{min-height:100%;display:flex;flex-direction:column}
 #add .in.body{flex:1;display:flex;flex-direction:column;gap:10px;padding-block:12px}
 #add header{text-align:center}
-#cash{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}#add h1{font-size:15px;font-weight:600;letter-spacing:0;line-height:1.3}
+#cash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}#add h1{font-size:15px;font-weight:600;letter-spacing:0;line-height:1.3}
 #amt{font-size:clamp(46px,16vw,72px);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0}
 #credit{border-radius:9px;background:var(--soft);padding:0 16px;font-weight:600;flex:none}
 #credit[aria-pressed=true]{background:var(--good);color:var(--bg)}
@@ -117,10 +117,10 @@ label{display:block;font-weight:600;font-size:15px}label input,label select{marg
 .sw button{aspect-ratio:1;min-height:0;border-radius:50%;background:var(--c)}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 dialog{width:min(100% - 24px,480px);max-height:88%;overflow-y:auto;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}
-dialog{border:1px solid var(--line);background:#111}dialog::backdrop{background:#000c}dialog input,dialog select{background:#000}
+dialog{border:1px solid var(--line);background:#111}dialog{outline:none}dialog::backdrop{background:#000c}dialog input,dialog select{background:#000}
 .danger{color:var(--bad)}
 .err{color:var(--bad);font-weight:600}
-#toast{position:fixed;inset:auto 12px calc(74px + env(safe-area-inset-bottom,0px));margin-inline:auto;width:fit-content;max-width:calc(100% - 24px);background:#1c1c1c;color:#adadad;border:1px solid #343434;border-radius:14px;padding:5px 6px 5px 16px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;z-index:5}
+#toast{position:absolute;inset:auto 12px calc(78px + env(safe-area-inset-bottom,0px)*.62);margin-inline:auto;width:fit-content;max-width:calc(100% - 24px);background:#1c1c1c;color:#adadad;border:1px solid #343434;border-radius:14px;padding:5px 6px 5px 16px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;z-index:5}
 #toast button{padding:0 16px;border-radius:10px;background:#fff;color:#000;font-weight:700}
 #state{background:var(--soft);padding:10px 16px;text-align:center;font-weight:600}
 #save{position:sticky;bottom:8px;flex:none}#mini{white-space:nowrap}
@@ -201,7 +201,7 @@ dialog{border:1px solid var(--line);background:#111}dialog::backdrop{background:
 </main>
 
 <nav aria-label="Sections"><div class="in" id="nav"></div></nav>
-<dialog id="dlg"></dialog>
+<dialog id="dlg" tabindex="-1" autofocus></dialog>
 <canvas id="cash" aria-hidden="true" hidden></canvas>
 <div id="toast" role="status" hidden></div>
 
@@ -305,13 +305,13 @@ function note(base,ink,back){
 function rain(dir){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   tex??=[['#c3cdb6','#33513c'],['#b9d0bb','#1f6b41'],['#cfcfc4','#474c47']].map(([a,b])=>[note(a,b),note(a,b,true)]);
-  const W=innerWidth,H=innerHeight,n=Math.min(22,Math.max(14,Math.round(W/30))),R=Math.random;
+  const W=innerWidth,H=document.body.clientHeight,n=Math.min(22,Math.max(14,Math.round(W/30))),R=Math.random;
   if(fly.length>44)return;
   for(let i=0;i<n;i++){const z=.62+R()*.75,L=Math.min(W*.4,190)*z;fly.push({t:-R()*.55,dir,z,L,x:(i+.5+R()*.8-.4)/n*W,y:dir>0?-L*.7:H+L*.7,v:H*(.62+z*.42),s:20+R()*40,sp:2+R()*2,p:R()*7,a:R()*7,b:R()*7,c:R()*7,va:1.500+R()*2.500,vb:1+R()*2,vc:(R()-.5)*2.500,k:.1+R()*.12,T:tex[i%3]})}
   fly.sort((a,b)=>a.z-b.z);if(!loop){$('cash').hidden=false;let last=0;loop=requestAnimationFrame(function step(ts){const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;draw3(dt);if(fly.length)loop=requestAnimationFrame(step);else{loop=0;$('cash').hidden=true}})}
 }
 function draw3(dt){
-  const cv=$('cash'),q=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*q)||cv.height!==Math.round(H*q)){cv.width=Math.round(W*q);cv.height=Math.round(H*q)}
+  const cv=$('cash'),q=Math.min(2,devicePixelRatio||1),W=innerWidth,H=document.body.clientHeight;if(cv.width!==Math.round(W*q)||cv.height!==Math.round(H*q)){cv.width=Math.round(W*q);cv.height=Math.round(H*q)}
   const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);const N=16;
   fly=fly.filter(o=>{o.t+=dt;if(o.t<0)return true;o.y+=o.v*o.dir*dt;
     const t=o.t,ax=Math.sin(o.a+t*o.va)*1.1,ay=Math.sin(o.b+t*o.vb)*.9,az=o.c+t*o.vc,cx=o.x+Math.sin(o.p+t*o.sp)*o.s,L=o.L,B=L*.433,[sx,cX,sy,cY,sz,cZ]=[Math.sin(ax),Math.cos(ax),Math.sin(ay),Math.cos(ay),Math.sin(az),Math.cos(az)];
@@ -356,12 +356,11 @@ $('list').onpointerdown=e=>{
 function askDel(id){
   const e=ex.find(x=>x.id===id);if(!e)return;const c=cat(e.cat);
   show(`<div class="form" style="text-align:center"><svg class="warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L2.500 20h19z"/><path d="M12 10v4.500M12 17.200v.1"/></svg><h2 style="margin:0">Delete this entry?</h2><p>${esc(c.emoji+' '+(e.note||c.name))} · <b class="num">${money(e.amt)}</b><br><span class="dim">${dl(day(e.ts.slice(0,10)),{weekday:'long',day:'numeric',month:'short'})}, ${time(e.ts)}</span></p><button class="btn del" id="yes">Delete</button><button class="ghost" data-x>Cancel</button></div>`);
-  dlg.querySelector('[data-x]').focus();
   $('yes').onclick=()=>{dlg.close();db.doc('expenses/'+id).delete().then(()=>toast('Entry deleted','Undo',()=>write('expenses/'+id,body(e)).catch(fail))).catch(fail)}}
 
 const dlg=$('dlg');dlg.onclose=()=>$('clist').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
 dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dlg.close()}};
-const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlg.close())};
+const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.focus({preventScroll:true});dlg.scrollTop=0;dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlg.close())};
 function pickDate(title,val,cb,cancel){
   const max=today();
   let d=day(val);let y=d.getFullYear(),m=d.getMonth();
@@ -444,7 +443,6 @@ const saveSet=o=>{const s={...set,...o};write('settings/main',s).then(()=>toast(
 $('budget').onchange=e=>{const t=e.target.value.trim(),v=num(t);if(t&&!(v>0)){toast('Enter a number above zero, or leave it empty.');e.target.value=set.budget??'';return}saveSet({budget:t?v:null})};
 $('cycle').onclick=()=>{
   show(`<div class="form"><h2 style="margin:0">Month starts on</h2><div class="cal" id="cyg">${Array.from({length:28},(_,i)=>`<button data-n="${i+1}" class="${i+1===set.cycle?'on':''}" aria-label="${nth(i+1)}"${i+1===set.cycle?' aria-current="true"':''}>${i+1}</button>`).join('')}</div><button class="ghost" data-x>Cancel</button></div>`);
-  $('cyg').querySelector('.on')?.focus({focusVisible:false});
   $('cyg').onclick=e=>{const b=e.target.closest('[data-n]');if(b){dlg.close();if(+b.dataset.n!==set.cycle)saveSet({cycle:+b.dataset.n})}}};
 $('clist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed)return cedit(b.dataset.ed);if(b.dataset.rm){const c=cats.find(x=>x.id===b.dataset.rm);if(c&&db)cdel(c)}};
 /* order: `ord` holds the ids as just arranged until every change is stored */
@@ -506,7 +504,11 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 
 /* ---------- shell ---------- */
 const V=[['add','Add'],['history','History'],['analytics','Spending'],['setup','Setup']];
-$('nav').innerHTML=V.slice(0,3).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
+const IC={add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',history:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',analytics:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};
+$('nav').innerHTML=V.slice(0,3).map(([k,t])=>`<button data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('');
+/* an installed iPhone app draws under the status bar but reports a height without it */
+const fit=()=>{const top=parseFloat(getComputedStyle(document.body).paddingTop)||0,d=document.documentElement.style;if(navigator.standalone&&top>0&&innerHeight>innerWidth&&screen.height>innerHeight&&screen.height-innerHeight<=top+2)d.setProperty('--h',screen.height+'px');else d.removeProperty('--h')};
+fit();addEventListener('resize',fit);addEventListener('pageshow',fit);
 function draw(){V.forEach(([k])=>$(k).hidden=k!==S.v);$('nav').querySelectorAll('button').forEach(b=>b.dataset.v===(S.v==='setup'?'analytics':S.v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({add:drawAdd,history:drawHist,analytics:drawAna,setup:drawSetup})[S.v]()}
 function go(v){if(v!==S.v){S.v=v;$('main').scrollTop=0;if(location.hash!=='#'+v)location.hash=v}draw()}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
