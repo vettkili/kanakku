@@ -79,6 +79,12 @@ nav button[aria-current=page]{color:var(--hot)}
 .bars{display:flex;align-items:flex-end;gap:7px;height:104px}.bars i{width:22px;border-radius:4px 4px 0 0;background:#858585}.bars .t{background:#fff}
 .dots{display:flex;gap:7px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:#4a4a4a}.dots .on{background:#fff}
 @media(prefers-reduced-motion:reduce){.demo div{animation:none;transform:translateX(76px)}}
+.ems{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.ems::-webkit-scrollbar{display:none}.ems button{flex:none;width:46px;height:46px;border-radius:12px;background:#262626;font-size:22px}
+/* Christmas: only between 1 December and 6 January */
+#snow,#hat{display:none}.xm #snow{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.xm #add header{position:relative}.xm #add header .in{position:relative}.xm #amt{margin-top:.16em}
+.ru{position:relative}.xm #hat{display:block;position:absolute;width:.74em;height:auto;left:-.31em;top:-.13em;overflow:visible;transform-origin:60% 85%;animation:hat 5s ease-in-out infinite}
+@keyframes hat{0%,100%{transform:rotate(-19deg)}50%{transform:rotate(-14deg)}}
+@media(prefers-reduced-motion:reduce){.xm #hat{animation:none;transform:rotate(-17deg)}}
 /* lists */
 .sec{padding-block:18px;border-bottom:1px solid var(--line)}
 .sec:last-child{border:0}
@@ -143,9 +149,9 @@ dialog{border:1px solid var(--line);background:#111}dialog:focus,dialog:focus-vi
 <div id="tip" hidden><span class="sp">Add Kanakku to your Home Screen before you start, so your entries are kept.</span><button class="btn" id="tipgo">How</button></div>
 
 <section id="add">
-  <header><div class="in">
+  <header><canvas id="snow" aria-hidden="true"></canvas><div class="in">
     <h1 id="ask">How much?</h1>
-    <p id="amt" class="num" aria-live="polite">₹0</p>
+    <p id="amt" class="num" aria-live="polite"><span id="sg"></span><span class="ru">₹<svg id="hat" viewBox="0 0 64 50" aria-hidden="true"><path d="M17 36C17 20 27 8 41 8c8 0 13 5 15 13-5-3-9-3-11 0 3 4 5 9 6 15z" fill="#d4212b" transform="matrix(-1 0 0 1 68 0)"/><path d="M27 34c-1-9 2-17 9-20-3 6-3 13-1 20z" fill="#a9151f"/><circle cx="11" cy="24" r="6.500" fill="#fff"/><path d="M9.500 24a6.500 6.500 0 0 0 6 6" fill="none" stroke="#c9d3dd" stroke-width="1.400" stroke-linecap="round"/><rect x="12" y="32" width="44" height="12" rx="6" fill="#fff"/><path d="M18 41h31" stroke="#c9d3dd" stroke-width="1.600" stroke-linecap="round"/></svg></span><span id="nm">0</span></p>
     <p id="mini" class="num sm"></p>
   </div></header>
   <div class="in body">
@@ -231,7 +237,7 @@ const FIRST=()=>{const o={'settings/main':{budget:null,cycle:1}};[['food','Food'
 const clean=d=>{const o={},t=(x,n)=>String(x??'').slice(0,n),pos=x=>typeof x==='number'&&isFinite(x)&&x>0;
   for(const[k,v]of Object.entries(d)){const m=/^(expenses|categories|settings)\/([\w-]{1,64})$/.exec(k);if(!m||!v||typeof v!=='object')continue;
     if(m[1]==='expenses'){if(typeof v.amt==='number'&&isFinite(v.amt)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v.ts))o[k]={amt:v.amt,cat:t(v.cat,64),note:t(v.note,120),ts:v.ts}}
-    else if(m[1]==='categories'){if(v.name)o[k]={name:t(v.name,30),emoji:t(v.emoji,8),color:t(v.color,7),order:Number(v.order)||0,...(pos(v.budget)&&{budget:v.budget}),...(v.off&&{off:true})}}
+    else if(m[1]==='categories'){if(v.name)o[k]={name:t(v.name,30),emoji:onlyEmoji(t(v.emoji,40))||NOEM,color:t(v.color,7),order:Number(v.order)||0,...(pos(v.budget)&&{budget:v.budget}),...(v.off&&{off:true})}}
     else if(m[2]==='main')o[k]={budget:pos(v.budget)?v.budget:null,cycle:v.cycle>=1&&v.cycle<=28?Math.floor(v.cycle):1}}
   if(!Object.keys(o).some(k=>k.startsWith('categories/')))throw new Error('no categories');return o};
 const store=(()=>{
@@ -268,7 +274,7 @@ function drawAdd(){
   const sc=pick();
   const v=parseFloat(S.a)||0;
   const[i,d]=(S.a||'0').split('.');
-  $('amt').textContent=(S.cr?'+':'')+'₹'+Number(i||0).toLocaleString('en-IN')+(d!==undefined?'.'+d:'');
+  $('sg').textContent=S.cr?'+':'';$('nm').textContent=Number(i||0).toLocaleString('en-IN')+(d!==undefined?'.'+d:'');
   $('credit').setAttribute('aria-pressed',S.cr);$('ask').textContent=S.cr?'Money back':'How much?';const sx=$('cats').scrollLeft;
   $('cats').innerHTML=cats.filter(c=>!c.off).map(c=>`<button data-c="${esc(c.id)}" aria-pressed="${c.id===sc}" style="--c:${col(c.color)}"><span>${esc(c.emoji)}</span><b>${esc(c.name)}</b></button>`).join('')||(ready.cats?'<p class="dim" style="grid-column:1/-1">To begin, add a category: open Spending, then Settings.</p>':'');$('cats').scrollLeft=sx;
   const w=S.w||today();const y=iso(plus(new Date(),-1)),o=w!==today()&&w!==y;[['wt',w===today()],['wy',w===y],['wp',o]].forEach(([i,v])=>{$(i).classList.toggle('on',v);$(i).setAttribute('aria-pressed',v)});$('wp').textContent=o?dl(day(w)):'Pick date';
@@ -329,6 +335,26 @@ function draw3(dt){
     for(const[i,a,b,c]of S){const w=360/N,m=(b[0]-a[0])/w,n=(b[1]-a[1])/w,k=(c[0]-a[0])/156,l=(c[1]-a[1])/156,d=m*l-n*k,front=d>0,area=Math.min(1,Math.abs(d)/((L/360*q)**2));if(area<.02)continue;
       g.setTransform(m,n,k,l,a[0],a[1]);const e=i<N-1?1.200:0;g.drawImage(o.T[front?0:1],i*w,0,w,156,0,0,w+e,156);g.fillStyle=`rgba(0,0,0,${(.08+.6*(1-area)+(1.300-o.z)*.28).toFixed(3)})`;g.fillRect(0,0,w+e,156)}
     return o.dir>0?o.y<H+L:o.y>-L})}
+
+/* ---------- Christmas snow: falls behind the amount and settles on the line below it ---------- */
+const xmas=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)};
+let flakes=[],pile=[],most=[],snowing=0,sW=0,sH=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
+function snow(){
+  const on=xmas();document.documentElement.classList.toggle('xm',on);if(!on||snowing||S.v!=='add'||document.hidden)return;
+  const cv=$('snow'),g=cv.getContext('2d'),R=Math.random,C=3;let last=0;
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w||!h)return false;
+    if(cv.width!==Math.round(w*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}g.setTransform(q,0,0,q,0,0);
+    if(w!==sW){most=Array.from({length:Math.ceil(w/C)+2},(_,i)=>6+2*Math.sin(i*.11+1)+1.400*Math.sin(i*.27)+.6*Math.sin(i*.7));pile=most.map(m=>m*.3);
+      flakes=Array.from({length:Math.min(44,Math.round(w/14))},()=>({x:R()*w,y:R()*h,r:.8+R()*1.300,v:13+R()*17,p:R()*7,s:3+R()*6}))}
+    sW=w;sH=h;return true};
+  const paint=dt=>{g.clearRect(0,0,sW,sH);g.fillStyle='#fff';
+    for(const f of flakes){f.y+=f.v*dt;f.p+=dt*.8;const x=f.x+Math.sin(f.p)*f.s,i=Math.max(0,Math.min(pile.length-1,Math.round(x/C)));
+      if(f.y>=sH-pile[i]){for(let k=-4;k<=4;k++)if(pile[i+k]!==undefined)pile[i+k]+=.75*f.r*Math.exp(-k*k/6)*Math.max(0,1-pile[i+k]/most[i+k]);f.y=-4;f.x=R()*sW}
+      g.globalAlpha=Math.max(0,Math.min(1,f.y/22))*(.3+f.r*.25);g.beginPath();g.arc(x,f.y,f.r,0,7);g.fill()}
+    g.globalAlpha=.93;g.beginPath();g.moveTo(0,sH);pile.forEach((h,i)=>{pile[i]=h*(1-dt*.004);g.lineTo(i*C,sH-h)});g.lineTo(sW,sH);g.fill();g.globalAlpha=1};
+  if(!size())return;if(still.matches){pile=most.map(m=>m*.8);paint(0);return}
+  snowing=requestAnimationFrame(function step(ts){if(S.v!=='add'||document.hidden||!xmas()||still.matches||!size()){snowing=0;return}paint(last?Math.min(.05,(ts-last)/1000):.016);last=ts;snowing=requestAnimationFrame(step)})}
+document.addEventListener('visibilitychange',()=>snow());addEventListener('resize',()=>snow());
 
 /* ---------- history ---------- */
 const segs=(el,o,cur)=>el.innerHTML=o.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('');
@@ -472,18 +498,28 @@ $('clist').onpointerdown=e=>{
 $('clist').onkeydown=e=>{const g=e.target.closest('[data-grip]'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!g||!d)return;e.preventDefault();const id=g.dataset.grip,ids=cats.map(c=>c.id),i=ids.indexOf(id);if(i+d<0||i+d>=ids.length)return;ids.splice(i+d,0,ids.splice(i,1)[0]);reorder(ids);$('clist').querySelector(`[data-grip="${CSS.escape(id)}"]`)?.focus()};
 $('clist').oncontextmenu=e=>{if(e.target.closest('[data-grip]'))e.preventDefault()};
 $('newcat').onclick=()=>cedit(null);
+const NOEM='🏷️',EMS=['🍔','☕','🍻','🛒','🛍️','👕','🚕','🏍️','🚙','⛽','🚌','✈️','🏠','💡','💧','📱','🧾','💊','🏋️','🎬','🎮','📚','🎁','🐶','👶','💇','🔧','💰','🙏','✨'];
+/* the last emoji in a piece of text, or nothing; digits, letters and symbols such as © do not count */
+const parts=t=>typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(x=>x.segment):t.match(/\p{RI}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)*(?:\u200D\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)*)*|[^]/gu)||[];
+const isEm=g=>/^\p{RI}{2}$/u.test(g)||/^\p{Extended_Pictographic}/u.test(g)&&(/^\p{Emoji_Presentation}/u.test(g)||g.includes('\uFE0F')||g.includes('\u200D'));
+const onlyEmoji=t=>parts(String(t??'')).filter(isEm).pop()||'',strip=t=>parts(t).some(g=>g.trim()&&!isEm(g));
 function cedit(id){
   const c=id?cats.find(x=>x.id===id):{name:'',emoji:'',color:COL[cats.length%16],order:Math.max(0,...cats.map(x=>x.order))+1};if(!c||!db)return;let k=col(c.color);
-  show(`<form class="form" id="cf"><div class="row"><i id="ci" style="--c:${k}">${esc(c.emoji||'•')}</i><h2 style="margin:0">${id?'Edit':'New'} category</h2></div><div class="two" style="grid-template-columns:84px 1fr"><label>Emoji<input id="ce" maxlength="8" value="${esc(c.emoji)}" autocomplete="off"></label><label>Name<input id="cn" maxlength="30" value="${esc(c.name)}" autocomplete="off"></label></div>
+  show(`<form class="form" id="cf"><div class="row"><i id="ci" style="--c:${k}">${esc(onlyEmoji(c.emoji)||NOEM)}</i><h2 style="margin:0">${id?'Edit':'New'} category</h2></div><div class="two" style="grid-template-columns:84px 1fr"><label>Emoji<input id="ce" value="${esc(onlyEmoji(c.emoji))}" placeholder="🙂" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="ch" style="text-align:center;font-size:22px"></label><label>Name<input id="cn" maxlength="30" value="${esc(c.name)}" autocomplete="off"></label></div>
+  <p class="dim sm" id="ch" role="status">Pick one below, or use your emoji keyboard.</p>
+  <div class="ems" id="ems" role="group" aria-label="Emoji choices">${EMS.map(x=>`<button type="button" data-m="${x}">${x}</button>`).join('')}</div>
   <div class="sw" id="sw" role="group" aria-label="Colour">${COL.map((x,i)=>`<button type="button" data-q="${x}" aria-label="Colour ${i+1}" aria-pressed="${x===k}" style="--c:${x}"></button>`).join('')}</div>
   <label>Monthly budget for this category<input id="cb" inputmode="decimal" value="${c.budget||''}" placeholder="Optional" autocomplete="off"></label><p class="err" id="cx" hidden></p>
   <button class="btn">Save</button><div class="row"><button type="button" class="ghost" data-x>Cancel</button><span class="sp"></span>${id?`<button type="button" class="link" id="hide">${c.off?'Show again':'Hide'}</button><button type="button" class="link" id="cdel" style="color:var(--bad)">Delete</button>`:''}</div></form>`);
   $('sw').onclick=e=>{const b=e.target.closest('button');if(b){k=b.dataset.q;$('ci').style.setProperty('--c',k);$('sw').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b))}};
-  $('ce').oninput=e=>$('ci').textContent=e.target.value.trim()||'•';
+  let em=onlyEmoji(c.emoji);const setEm=v=>{em=v;$('ce').value=v;$('ci').textContent=v||NOEM;$('ch').textContent='Pick one below, or use your emoji keyboard.';$('ch').className='dim sm'};
+  $('ce').oninput=e=>{if(e.isComposing)return;const t=e.target.value,v=onlyEmoji(t);if(!t.trim())return setEm('');if(v&&(v!==em||!strip(t)))setEm(v);else e.target.value=em;if(strip(t)){$('ch').textContent='Only an emoji can go here, not letters or numbers.';$('ch').className='err sm'}};
+  $('ce').addEventListener('compositionend',()=>$('ce').dispatchEvent(new Event('input')));
+  $('ems').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setEm(b.dataset.m)};
   if(id)$('clist').querySelector(`[data-row="${CSS.escape(id)}"]`)?.classList.add('sel');
   const put=o=>{const ref=id?'categories/'+id:db.collection('categories').doc().path;dlg.close();write(ref,o).then(()=>toast('Category saved')).catch(fail)};
   $('cf').onsubmit=e=>{e.preventDefault();const n=$('cn').value.trim(),t=$('cb').value.trim(),v=num(t);if(!n||(t&&!(v>0))){$('cx').textContent=n?'Budget must be a number above zero.':'Give the category a name.';$('cx').hidden=false;return}
-    const o={...body(c),name:n,emoji:$('ce').value.trim()||'•',color:k};if(t)o.budget=v;else delete o.budget;put(o)};
+    const o={...body(c),name:n,emoji:em||NOEM,color:k};if(t)o.budget=v;else delete o.budget;put(o)};
   if(id){$('hide').onclick=()=>put({...body(c),off:!c.off});$('cdel').onclick=()=>cdel(c)}
 }
 function cdel(c){
@@ -518,7 +554,7 @@ $('nav').innerHTML=V.slice(0,3).map(([k,t])=>`<button data-v="${k}"><svg viewBox
 /* an installed iPhone app draws under the status bar but reports a height without it */
 const fit=()=>{const top=parseFloat(getComputedStyle(document.body).paddingTop)||0,d=document.documentElement.style;if(navigator.standalone&&top>0&&innerHeight>innerWidth&&screen.height>innerHeight&&screen.height-innerHeight<=top+2)d.setProperty('--h',screen.height+'px');else d.removeProperty('--h')};
 fit();addEventListener('resize',fit);addEventListener('pageshow',fit);
-function draw(){V.forEach(([k])=>$(k).hidden=k!==S.v);$('nav').querySelectorAll('button').forEach(b=>b.dataset.v===(S.v==='setup'?'analytics':S.v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({add:drawAdd,history:drawHist,analytics:drawAna,setup:drawSetup})[S.v]()}
+function draw(){V.forEach(([k])=>$(k).hidden=k!==S.v);$('nav').querySelectorAll('button').forEach(b=>b.dataset.v===(S.v==='setup'?'analytics':S.v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({add:drawAdd,history:drawHist,analytics:drawAna,setup:drawSetup})[S.v]();snow()}
 function go(v){if(v!==S.v){S.v=v;$('main').scrollTop=0;if(location.hash!=='#'+v)location.hash=v}draw()}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 $('gear').onclick=()=>go('setup');$('back').onclick=()=>go('analytics');
